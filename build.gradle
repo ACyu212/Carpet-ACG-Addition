@@ -1,0 +1,92 @@
+plugins {
+    id 'fabric-loom' version '1.16.3'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs 'src/main/java'
+        }
+        resources {
+            srcDirs 'src/main/resources'
+        }
+    }
+}
+
+repositories {
+    // 国内镜像优先：官方源实测只有 48 KB/s，阿里云 2 MB/s
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+    mavenCentral()
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Fabric API —— 用它的 networking 做客户端握手（判断客户端装没装本模组、版本够不够）
+    // modCompileOnly：编译时需要，但不打包；运行时由服务器/客户端各自安装
+    modCompileOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Carpet (fabric-carpet 1.4.194 for 1.21.11) — 本地构建产物
+    // 运行时用户需自行安装 fabric-carpet，本附属不打包它
+    modCompileOnly files('libs/fabric-carpet-1.4.194.jar')
+
+    // MixinExtras — 用于把命令注入到 carpet 原版 /player 命令下
+    compileOnly "io.github.llamalad7:mixinextras-fabric:0.5.4"
+    annotationProcessor "io.github.llamalad7:mixinextras-fabric:0.5.4"
+}
+
+// loom 会按实际编译依赖的 fabric-api 版本自动改写 fabric.mod.json 里的 depends，
+// 把源文件写的 >=0.100.0 覆盖成编译时用的那个版本。那会导致
+// 「服务器上装的是更早的 fabric-api 就装不上本模组」。
+// 这里在资源处理阶段显式改回来，保证依赖声明是真正的最低要求。
+def fabricApiMinVersion = ">=0.100.0"
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset "UTF-8"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+        // 把 loom 自动写入的 fabric-api 版本要求改回最低要求
+        filter { String line -> line.replaceAll(/"fabric-api"\s*:\s*"[^"]*"/, "\"fabric-api\": \"" + fabricApiMinVersion + "\"") }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release.set(21)
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// Attribution files travel with the binary.
+tasks.named("jar") {
+    from("LICENSE", "NOTICE.md")
+    from("LICENSES") { into "LICENSES" }
+}

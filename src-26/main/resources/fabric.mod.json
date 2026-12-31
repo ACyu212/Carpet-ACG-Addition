@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "carpetacg",
+  "version": "${version}",
+  "name": "Carpet ACG Addition",
+  "description": "ACG (Anime/Creative/Gaming) Carpet extension: instant glass breaking requires Eff5 axe + Haste II.",
+  "authors": [
+    "YuYu"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.acg.carpet.CarpetACGAddition"
+    ],
+    "client": [
+      "com.acg.carpet.client.CarpetACGAdditionClient"
+    ]
+  },
+  "mixins": [
+    "carpetacg.mixins.json",
+    {
+      "config": "carpetacg.tweakeroo.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "carpet": ">=26.3",
+    "fabric-api": ">=0.166.2"
+  }
+}

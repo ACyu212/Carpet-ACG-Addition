@@ -1,0 +1,24 @@
+{
+  "carpet.category.acg": "ACG",
+
+  "carpet.rule.stricterInstantGlassBreaking.name": "Stricter Instant Glass Breaking",
+  "carpet.rule.stricterInstantGlassBreaking.desc": "Breaks glass instantly with an Efficiency V axe and Haste II. Only takes over tool swapping while Tweakeroo's auto tool switch is on.",
+
+  "carpet.rule.playerTrade.name": "Fake Player Trade",
+  "carpet.rule.playerTrade.desc": "Who can use /player <fake> tradeitem. false by default, so the command does not exist for anyone. true and 0: everyone. ops: operators. 1-4: permission level.",
+
+  "carpet.rule.listCommands.name": "List Commands",
+  "carpet.rule.listCommands.desc": "Who can use /tradelist. false by default, so the command does not exist for anyone. true and 0: everyone. ops: operators. 1-4: permission level. The list is edited in the screen it opens.",
+
+  "carpet.rule.fakePlayerLoad.name": "Fake Player Load Range (Experimental)",
+  "carpet.rule.fakePlayerLoad.desc": "Who can use /player <fake> load <0-31> to set an independent chunk loading and simulation radius. false by default, so the command does not exist for anyone. true and 0: everyone. ops: operators. 1-4: permission level. Radius 0 is a valid value (only the center chunk is force-loaded), not a way to turn it off; set the rule to false to disable it, which clears existing custom radii. Query with load and reset with load default.",
+
+  "carpet.rule.worldEater.name": "World Eater Alert Master Switch",
+  "carpet.rule.worldEater.desc": "Enables world eater sweeper monitoring. Defaults to false. All players can use /WorldEater Faults to see stalled sweepers. Moving sweepers leave the list immediately. Operators can use /WorldEater Learn to select the full machine for automatic sweeper detection or specify the sample height manually. Turning it off hides /WorldEater and /WorldEaterQQ and pauses monitoring and pushes. Tracking data and QQ bindings are kept. Repeat learning if the machine moved while disabled.",
+
+  "carpet.rule.worldEaterStuckSeconds.name": "Sweeper timeout (seconds)",
+  "carpet.rule.worldEaterStuckSeconds.desc": "Notify after all sweepers stop for this many game seconds (default 60). When station lowering pistons are detected, allow at least 10 game seconds for a turnaround. Stops away from a station trigger a warning. Pending repairs and paused monitoring suppress normal stop notifications. A sweeper that jams in transit must reach its destination for the repair to count. See /WorldEater Help.",
+
+  "carpet.rule.worldEaterQQ.name": "World Eater Alert to QQ",
+  "carpet.rule.worldEaterQQ.desc": "Controls /WorldEaterQQ and sweeper alerts to QQ. Defaults to ops. Use true or 0 for everyone, ops for operators, or 1–4 for a permission level. false disables the QQ command and pushes while keeping in-game alerts. Requires worldEater. Bind each world separately. See /WorldEaterQQ Help."
+}

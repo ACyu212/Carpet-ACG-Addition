@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "com.acg.carpet.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "DistanceManagerAccessor",
+    "DistanceManagerMixin",
+    "FixedPlayerDistanceChunkTrackerMixin",
+    "PlayerTicketTrackerMixin",
+    "EntityPlayerActionPackMixin",
+    "PistonMoveMixin",
+    "PlayerCommandMixin",
+    "PlayerMixin",
+    "ServerPlayerMixin",
+    "ServerPlayerOpenMenuMixin"
+  ],
+  "client": [
+    "MenuScreensMixin",
+    "client.ChatPatchesLearnHistoryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        // 国内镜像优先（loom 插件本身从这里下，官方源很慢）
+        maven { url = 'https://maven.aliyun.com/repository/public' }
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'Carpet-ACG-Addition'

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "com.acg.carpet.mixins.client",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ACGTweakerooToolSwitchMixin",
+    "LearnCornerMixin",
+    "LearnHeightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

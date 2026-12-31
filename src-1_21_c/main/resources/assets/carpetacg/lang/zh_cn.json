@@ -1,0 +1,24 @@
+{
+  "carpet.category.acg": "ACG",
+
+  "carpet.rule.stricterInstantGlassBreaking.name": "更严苛的秒破玻璃",
+  "carpet.rule.stricterInstantGlassBreaking.desc": "手持效率 Ⅴ 斧子且有急迫 Ⅱ 时秒破玻璃。只在 Tweakeroo 的自动切换工具开启时才接管换手，否则交给 Tweakeroo 自己处理。",
+
+  "carpet.rule.playerTrade.name": "假人交易",
+  "carpet.rule.playerTrade.desc": "/player <假人> tradeitem 的可用范围。默认 false，命令对所有人不存在。true 和 0 所有玩家可用，ops 只有 OP 玩家可用，1-4 是权限等级。",
+
+  "carpet.rule.listCommands.name": "名单命令",
+  "carpet.rule.listCommands.desc": "/tradelist 名单命令的可用范围。默认 false，命令对所有人不存在。true 和 0 所有玩家可用，ops 只有 OP 玩家可用，1-4 是权限等级。名单的增删改与搜索都在界面里完成。",
+
+  "carpet.rule.fakePlayerLoad.name": "假人加载范围控制（实验性内容）",
+  "carpet.rule.fakePlayerLoad.desc": "用 /player <假人> load <0～31> 设置独立的区块加载与模拟半径的可用范围。默认 false，命令对所有人不存在。true 和 0 所有玩家可用，ops 只有 OP 玩家可用，1-4 是权限等级。半径 0 是合法值（只强加载脚下区块），不是关闭；要关闭请把规则设成 false，已有的自定义半径会被清掉。用 load 查询，load default 恢复默认。",
+
+  "carpet.rule.worldEater.name": "世吞警告总开关",
+  "carpet.rule.worldEater.desc": "控制世吞排水机监控，默认 false。所有玩家都可用 /WorldEater Faults 查看故障，排水机复动即移出名单。管理员可用 /WorldEater Learn 框选整台世吞，自动识别下层排水机，也可手动指定样本高度。关闭时隐藏 /WorldEater 和 /WorldEaterQQ，暂停监控与推送，保留监控数据和 QQ 绑定。关闭期间若机器移动，请重新学习。",
+
+  "carpet.rule.worldEaterStuckSeconds.name": "排水机停机超时（秒）",
+  "carpet.rule.worldEaterStuckSeconds.desc": "整排排水机停稳多久后通知，默认 60 游戏秒。识别到车站下压机构时至少等 10 游戏秒，给正常折返留出时间。车站外停稳提示检查。待维修或监控暂停时不报正常停机。单台卡住会提前报警，途中卡住的机器要到站才算修好。详见 /WorldEater Help。",
+
+  "carpet.rule.worldEaterQQ.name": "世吞警告推送到 QQ",
+  "carpet.rule.worldEaterQQ.desc": "控制 /WorldEaterQQ 和排水机警告推送，默认 ops。true 和 0 允许所有玩家使用，ops 只允许管理员，1–4 指定权限等级。false 停用 QQ 命令和推送，保留游戏内广播。需要开启 worldEater。每个存档单独绑定，详见 /WorldEaterQQ Help。"
+}
