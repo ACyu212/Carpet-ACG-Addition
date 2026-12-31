@@ -11,7 +11,7 @@ The following credits record earlier ports and references. Current implementatio
 | [Carpet-Org-Addition](https://github.com/fcsailboat/Carpet-Org-Addition) | Reference for fake player action error reporting | [MIT](LICENSES/Carpet-Org-Addition.txt) |
 
 The source distribution excludes game binaries, third-party JARs and the original mod icon.
-Trade data in ACGTradeTable describes version-specific in-game offers. Local builds generate a
-Chinese item index from an installed Minecraft client. The project's MIT notice does not
+Trade data in ACGTradeTable describes version-specific in-game offers. The trade screen reads Chinese item names from the client's active resources at runtime. No game language table is bundled.
+The project's MIT notice does not
 grant rights to third-party material. Review the applicable terms before redistributing builds.
 This is an independent community project.

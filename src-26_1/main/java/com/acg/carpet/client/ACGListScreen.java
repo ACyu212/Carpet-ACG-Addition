@@ -214,6 +214,7 @@ public class ACGListScreen extends Screen
     @Override
     protected void init()
     {
+        ACGItemNames.load(Minecraft.getInstance().getResourceManager());
         this.panelH = HEADER_H + GRID_H + PAD;
         // 屏幕太窄时收起职业名，只留图标，否则面板会顶出屏幕
         this.btnW = this.width >= PAD + BTN_W_WIDE + GAP + GRID_W + GAP + SCROLL_W + GAP + BTN_W_WIDE + PAD + 8

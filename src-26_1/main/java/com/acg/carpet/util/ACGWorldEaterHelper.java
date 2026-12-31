@@ -348,7 +348,7 @@ public final class ACGWorldEaterHelper {
 
         String target = config.groupId() == null
                 ? "你自己的 QQ（私聊）"
-                : "群 " + config.groupId();
+                : "已绑定的群聊";
 
         ACGQmsgSender.sendAsync(config,
                 "[MC] 世吞警告测试消息 —— 收到说明配置正确。发送时间 "
@@ -363,7 +363,7 @@ public final class ACGWorldEaterHelper {
     /**
      * /WorldEaterQQ Bind &lt;key&gt; [群号] —— 绑定 Qmsg 凭据。
      *
-     * <p><b>回显里不会出现 key。</b>绑完只说绑到哪了，并且只显示头尾各四位。</p>
+     * <p><b>回显里不会出现 key。</b>只回显私聊或群聊，不显示密钥和群号。</p>
      */
     private static int bind(CommandContext<CommandSourceStack> context)
     {
@@ -385,7 +385,7 @@ public final class ACGWorldEaterHelper {
         if (!group.isEmpty() && !group.matches("\\d{5,12}"))
         {
             source.sendFailure(Component.literal(
-                    "群号不对：" + group + "。群号应该是 5-12 位纯数字，"
+                    "群号应该是 5-12 位纯数字，"
                             + "可以在 Qmsg 控制台的群列表里看到"));
             return 0;
         }
@@ -415,7 +415,7 @@ public final class ACGWorldEaterHelper {
         return 1;
     }
 
-    /** /WorldEaterQQ Status —— 查看绑定状态（不显示完整 key）。 */
+    /** /WorldEaterQQ Status —— 查看绑定状态（不显示密钥和群号）。 */
     private static int status(CommandContext<CommandSourceStack> context)
     {
         CommandSourceStack source = context.getSource();
@@ -428,7 +428,7 @@ public final class ACGWorldEaterHelper {
         line(source, "推送规则：" + rule, ChatFormatting.GRAY);
         // 绑定是跟着存档走的，换存档就换了。不写这句的话，新存档里看到「已绑定」
         // 会以为是从别处继承来的，实际那就是它自己那份文件。
-        line(source, "绑定属于当前存档，换存档要重新 Bind", ChatFormatting.DARK_GRAY);
+        line(source, "绑定仅限当前存档。旧版全局配置不会自动导入，请在目标存档重新 Bind。", ChatFormatting.DARK_GRAY);
         return 1;
     }
 
@@ -454,6 +454,7 @@ public final class ACGWorldEaterHelper {
         line(source, "　想发到群：先在 Qmsg 网页把群号加进去，再把机器人拉进群", ChatFormatting.GRAY);
         line(source, "　不发群就跳过，消息会发到你自己的 QQ", ChatFormatting.GRAY);
         line(source, "第 4 步 在服务器上绑定", ChatFormatting.YELLOW);
+        line(source, "密钥可能留在命令历史和日志中，请勿公开分享。", ChatFormatting.YELLOW);
         line(source, "　/WorldEaterQQ Bind <key>          只发私聊", ChatFormatting.GRAY);
         line(source, "　/WorldEaterQQ Bind <key> <群号>   发到群", ChatFormatting.GRAY);
         line(source, "第 5 步 打开推送", ChatFormatting.YELLOW);

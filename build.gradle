@@ -58,21 +58,17 @@ dependencies {
     annotationProcessor "io.github.llamalad7:mixinextras-fabric:0.5.4"
 }
 
-// loom 会按实际编译依赖的 fabric-api 版本自动改写 fabric.mod.json 里的 depends，
-// 把源文件写的 >=0.100.0 覆盖成编译时用的那个版本。那会导致
-// 「服务器上装的是更早的 fabric-api 就装不上本模组」。
-// 这里在资源处理阶段显式改回来，保证依赖声明是真正的最低要求。
-def fabricApiMinVersion = ">=0.100.0"
+// Keep the runtime API requirement aligned with the selected Minecraft build.
+def fabricApiMinVersion = project.fabric_api_version.tokenize('+').first()
 
 processResources {
+    inputs.property "fabricApiMinVersion", fabricApiMinVersion
     inputs.property "version", project.version
     filteringCharset "UTF-8"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
-        // 把 loom 自动写入的 fabric-api 版本要求改回最低要求
-        filter { String line -> line.replaceAll(/"fabric-api"\s*:\s*"[^"]*"/, "\"fabric-api\": \"" + fabricApiMinVersion + "\"") }
+        expand "version": project.version, "fabricApiMinVersion": fabricApiMinVersion
     }
 }
 

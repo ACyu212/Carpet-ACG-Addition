@@ -223,6 +223,7 @@ function Get-JarFacts([string]$jarPath) {
             ClassTop   = $top.Count
             Major      = $major
             FabricJson = $fabricJson
+            BundledNames = ($null -ne $zip.GetEntry("assets/carpetacg/itemnames/zh_cn.json"))
             MixinsJson = $mixinsJson
         }
     } finally { $zip.Dispose() }
@@ -254,6 +255,13 @@ function Test-JarPackage([string]$jarPath, [string]$ver, [bool]$is26, [int]$expe
     if ($declared -ne $ver) {
         [void]$problems.Add("fabric.mod.json minecraft '" + $declared + "' != '" + $ver + "'")
     }
+
+    $apiFloor = ">=" + $MAP[$ver].api.Split('+')[0]
+    $metadata = $facts.FabricJson | ConvertFrom-Json -AsHashtable
+    if ($metadata.depends.'fabric-api' -ne $apiFloor) {
+        [void]$problems.Add("fabric-api requirement differs from $apiFloor")
+    }
+    if ($facts.BundledNames) { [void]$problems.Add("unexpected bundled Chinese item index") }
 
     # condition 3: file size inside the sane range
     $kb = [math]::Round((Get-Item -LiteralPath $jarPath).Length / 1KB)
@@ -313,6 +321,18 @@ function Build-One([string]$ver) {
     $cfg = $MAP[$ver]
     if (-not $cfg) { throw ("no mapping for version " + $ver) }
 
+    $carpetSrc = Join-Path $Mv ("libs\" + $cfg.carpet)
+    if (!(Test-Path -LiteralPath $carpetSrc -PathType Leaf)) {
+        $carpetSrc = Join-Path $Root ("libs\" + $cfg.carpet)
+    }
+    $fingerprints = Get-Content -LiteralPath (Join-Path $Root "CARPET-SHA256.txt")
+    $expected = @($fingerprints | Where-Object { $_ -match ('^[a-f0-9]{64}  ' + [regex]::Escape($cfg.carpet) + '$') })
+    if ($expected.Count -ne 1) { throw ("Missing or duplicate Carpet fingerprint: " + $cfg.carpet) }
+    if (!(Test-Path -LiteralPath $carpetSrc -PathType Leaf)) { throw ("Missing Carpet runtime: " + $cfg.carpet) }
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $carpetSrc).Hash -ne $expected[0].Substring(0, 64)) {
+        throw ("Carpet SHA-256 mismatch for " + $cfg.carpet + ". See BUILD.md for the public runtime.")
+    }
+
     $is26 = $false
     if ($cfg.ContainsKey("jdk25") -and $cfg.jdk25) { $is26 = $true }
 
@@ -353,9 +373,6 @@ function Build-One([string]$ver) {
     if (-not (Test-Path -LiteralPath $srcDir)) { throw ("source tree not found: " + $srcDir) }
     if (Test-Path -LiteralPath $dstDir) { throw ("copy target already exists (would nest another folder): " + $dstDir) }
     Copy-Item -LiteralPath $srcDir -Destination $dstDir -Recurse -Force -ErrorAction Stop
-    $namesDir = Join-Path $dstDir "main/resources/assets/carpetacg/itemnames"
-    New-Item -ItemType Directory -Path $namesDir -Force | Out-Null
-    Copy-Item -LiteralPath $namesFile -Destination $namesDir
     $copied = (Get-ChildItem -LiteralPath $dstDir -Recurse -Filter *.java -File -ErrorAction Stop | Measure-Object).Count
     if ($copied -ne $expectFiles) {
         throw ("copied " + $copied + " java files, expected " + $expectFiles + " (" + $srcDir + " -> " + $dstDir + ")")
@@ -365,11 +382,6 @@ function Build-One([string]$ver) {
     }
 
     Copy-Item -LiteralPath (Join-Path $Root "settings.gradle") -Destination (Join-Path $dir "settings.gradle") -Force
-    # carpet jar lives in _multiver\libs for most versions, but 1.21.11 uses the
-    # project-level libs folder. Try both, fail loudly if neither exists.
-    $carpetSrc = Join-Path $Mv ("libs\" + $cfg.carpet)
-    if (-not (Test-Path -LiteralPath $carpetSrc)) { $carpetSrc = Join-Path $Root ("libs\" + $cfg.carpet) }
-    if (-not (Test-Path -LiteralPath $carpetSrc)) { throw ("carpet jar not found: " + $cfg.carpet) }
     Copy-Item -LiteralPath $carpetSrc -Destination (Join-Path $dir "libs\carpet.jar") -Force
 
     # Per-version symbol fixes for the shared src-1_21_old tree.
@@ -454,7 +466,6 @@ function Build-One([string]$ver) {
         default                { "0.16.10" }
     }
     $t = $t -replace '"fabricloader":\s*"[^"]*"', ('"fabricloader": ">=' + $loaderFloor + '"')
-    $t = $t -replace '"fabric-api":\s*"[^"]*"', ('"fabric-api": ">=' + $cfg.api.Split('+')[0] + '"')
     if ($is26) {
         $t = $t -replace '"java":\s*"[^"]*"', '"java": ">=25"'
     }
@@ -549,8 +560,6 @@ if (!$flat.Count) { throw "Specify at least one Minecraft version" }
 foreach ($version in $flat) {
     if (!$MAP.ContainsKey($version)) { throw "Unsupported Minecraft version: $version" }
 }
-$namesFile = Join-Path $Mv "local/zh_cn.json"
-if (!(Test-Path -LiteralPath $namesFile -PathType Leaf)) { throw "Run tools/prepare_names.py first. See BUILD.md." }
 $script:Failures = New-Object System.Collections.ArrayList
 $exitCode = 0
 

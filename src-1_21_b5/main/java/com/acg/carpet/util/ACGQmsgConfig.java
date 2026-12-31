@@ -1,6 +1,5 @@
 package com.acg.carpet.util;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -18,7 +17,7 @@ import java.nio.file.Path;
  * 没有任何遮挡钩子。key 放进规则就等于随时会出现在聊天栏和 {@code carpet.conf} 里，
  * 同服的任何人都能看到。
  *
- * <p>所以 key 和群号存在单独的文件里，只有 {@code /WorldEater Bind} 能写；
+ * <p>所以 key 和群号存在单独的文件里，只有 {@code /WorldEaterQQ Bind} 能写；
  * 规则 {@code worldEaterQQ} 只表示「推不推送」，是枚举，不携带凭据。</p>
  *
  * <h2>文件位置</h2>
@@ -27,7 +26,7 @@ import java.nio.file.Path;
  * <p>以前放在 {@code config/} 下（整个游戏目录共用），后果是新建存档后
  * {@code /WorldEaterQQ Status} 照样显示「已绑定」——那个请求来自上一个存档，
  * 看起来像是「新存档自动绑上了」，其实只是读到了全局文件。
- * 现在改成跟存档走，{@code config/} 下那份只作为迁移来源，读到就搬过来并删掉。</p>
+ * 旧版全局文件不再自动迁移，升级时请在目标存档重新绑定。</p>
  *
  * <h2>格式</h2>
  * <pre>
@@ -41,9 +40,6 @@ import java.nio.file.Path;
 public final class ACGQmsgConfig
 {
     private static final String FILE_NAME = "carpetacg-qmsg.json";
-
-    /** 旧位置（游戏目录下），仅用于一次性迁移 */
-    private static final String LEGACY_FILE_NAME = "carpetacg-qmsg.json";
 
     private static String key = "";
     private static String group = "";
@@ -67,10 +63,8 @@ public final class ACGQmsgConfig
 
         worldRoot = server == null ? null : server.getWorldPath(LevelResource.ROOT);
 
-        migrateFromLegacy();
-
         Path path = path();
-        if (path == null || !Files.isRegularFile(path))
+        if (path == null || !Files.isRegularFile(path, java.nio.file.LinkOption.NOFOLLOW_LINKS))
             return;
 
         try
@@ -81,7 +75,7 @@ public final class ACGQmsgConfig
         }
         catch (IOException e)
         {
-            ACGLog.warn("读取 Qmsg 配置失败：" + path + " — " + e.getMessage());
+            ACGLog.warn("读取 Qmsg 配置失败：" + e.getClass().getSimpleName());
         }
     }
 
@@ -92,34 +86,6 @@ public final class ACGQmsgConfig
         key = "";
         group = "";
         worldRoot = null;
-    }
-
-    /**
-     * 把旧版全局 {@code config/carpetacg-qmsg.json} 搬到当前存档。
-     *
-     * <p>只在「存档里还没有」且「旧文件存在」时搬，搬完删掉旧文件。
-     * 这样升级后第一次进服的存档会继承原来的绑定，其余存档保持各自独立。</p>
-     */
-    private static void migrateFromLegacy()
-    {
-        Path current = path();
-        if (current == null || !Files.notExists(current))
-            return;
-
-        Path legacy = legacyPath();
-        if (legacy == null || !Files.isRegularFile(legacy))
-            return;
-
-        try
-        {
-            Files.createDirectories(current.getParent());
-            Files.move(legacy, current);
-            ACGLog.info("Qmsg 绑定已从全局配置迁移到当前存档：" + current);
-        }
-        catch (IOException e)
-        {
-            ACGLog.warn("迁移 Qmsg 配置失败：" + e.getMessage());
-        }
     }
 
     /**
@@ -150,7 +116,7 @@ public final class ACGQmsgConfig
         }
         catch (IOException e)
         {
-            ACGLog.warn("写入 Qmsg 配置失败：" + path + " — " + e.getMessage());
+            ACGLog.warn("写入 Qmsg 配置失败：" + e.getClass().getSimpleName());
             return false;
         }
     }
@@ -172,7 +138,7 @@ public final class ACGQmsgConfig
         }
         catch (IOException e)
         {
-            ACGLog.warn("删除 Qmsg 配置失败：" + e.getMessage());
+            ACGLog.warn("删除 Qmsg 配置失败：" + e.getClass().getSimpleName());
             return false;
         }
     }
@@ -201,13 +167,7 @@ public final class ACGQmsgConfig
         if (key.isEmpty())
             return "未绑定";
 
-        String masked = key.length() <= 8
-                ? "****"
-                : key.substring(0, 4) + "****" + key.substring(key.length() - 4);
-
-        return group.isEmpty()
-                ? "已绑定到私聊（key " + masked + "）"
-                : "已绑定到群 " + group + "（key " + masked + "）";
+        return group.isEmpty() ? "已绑定到私聊" : "已绑定到群聊";
     }
 
     private static Path path()
@@ -216,19 +176,6 @@ public final class ACGQmsgConfig
         if (root == null)
             return null;
         return root.resolve(FILE_NAME);
-    }
-
-    /** 旧版全局位置，仅迁移时用。 */
-    private static Path legacyPath()
-    {
-        try
-        {
-            return FabricLoader.getInstance().getGameDir().resolve("config").resolve(LEGACY_FILE_NAME);
-        }
-        catch (RuntimeException e)
-        {
-            return null;
-        }
     }
 
     /**
